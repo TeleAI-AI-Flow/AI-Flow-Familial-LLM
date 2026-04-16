@@ -7,7 +7,7 @@ import setuptools
 
 def get_package_dir():
     pkg_dir = {
-        "ruyi.tools": "tools"
+        "familial_llm.tools": "tools"
     }
     return pkg_dir
 
@@ -17,8 +17,8 @@ def get_install_requirements():
     reqs = [x for x in reqs if not x.startswith("#")]
     return reqs
 
-def get_ruyi_version():
-    with open("ruyi/__init__.py", "r") as f:
+def get_familial_llm_version():
+    with open("familial_llm/__init__.py", "r") as f:
         version = re.search(
             r'^__version__\s*=\s*[\'"]([^\'"]*)[\'"]',
             f.read(), re.MULTILINE
@@ -33,8 +33,8 @@ def get_long_description():
 
 
 setuptools.setup(
-    name="ruyi",
-    version=get_ruyi_version(),
+    name="familial_llm",
+    version=get_familial_llm_version(),
     author="Institute of Artificial Intelligence (TeleAI), China Telecom.",
     url="",
     package_dir=get_package_dir(),

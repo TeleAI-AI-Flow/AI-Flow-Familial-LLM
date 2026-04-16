@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # Ref: https://github.com/huggingface/transformers/blob/v4.51.3/src/transformers/models/qwen3/configuration_qwen3.py
 # Copyright (c) Institute of Artificial Intelligence (TeleAI), China Telecom, 2025. All Rights Reserved.
-"""RuyiQwen3 model configuration"""
+"""FamilialLLMQwen3 model configuration"""
 
 import os 
 import shutil
@@ -14,12 +14,12 @@ from transformers.utils import logging
 logger = logging.get_logger(__name__)
 
 
-class RuyiQwen3Config(PretrainedConfig):
+class FamilialLLMQwen3Config(PretrainedConfig):
 
-    model_type = "ruyi_qwen3"
+    model_type = "familial_llm_qwen3"
     keys_to_ignore_at_inference = ["past_key_values"]
 
-    # Default tensor parallel plan for base model `RuyiQwen3`
+    # Default tensor parallel plan for base model `FamilialLLMQwen3`
     base_model_tp_plan = {
         "layers.*.self_attn.q_proj": "colwise",
         "layers.*.self_attn.k_proj": "colwise",
@@ -105,9 +105,9 @@ class RuyiQwen3Config(PretrainedConfig):
         self.default_early_exit_point = default_early_exit_point
         self.early_exit_points = early_exit_points
         self.auto_map = {
-            "AutoConfig": "configuration_ruyi_qwen3.RuyiQwen3Config",
-            "AutoModel": "modeling_ruyi_qwen3.RuyiQwen3Model",
-            "AutoModelForCausalLM": "modeling_ruyi_qwen3.RuyiQwen3ForCausalLM"
+            "AutoConfig": "configuration_familial_llm_qwen3.FamilialLLMQwen3Config",
+            "AutoModel": "modeling_familial_llm_qwen3.FamilialLLMQwen3Model",
+            "AutoModelForCausalLM": "modeling_familial_llm_qwen3.FamilialLLMQwen3ForCausalLM"
         }
 
         super().__init__(
@@ -119,5 +119,5 @@ class RuyiQwen3Config(PretrainedConfig):
         super().save_pretrained(save_directory, **kwargs)
         shutil.copyfile(
             os.path.abspath(__file__), 
-            os.path.join(save_directory, "configuration_ruyi_qwen3.py")
+            os.path.join(save_directory, "configuration_familial_llm_qwen3.py")
         )

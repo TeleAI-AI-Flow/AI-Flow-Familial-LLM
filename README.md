@@ -89,7 +89,7 @@ python demo.py
 
 ```py
 import torch
-from ruyi.global_var import set_global_val
+from familial_llm.global_var import set_global_val
 from transformers import GenerationConfig
 from transformers import AutoModelForCausalLM, AutoTokenizer
 

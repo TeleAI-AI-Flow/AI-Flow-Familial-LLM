@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # Ref: https://github.com/huggingface/transformers/blob/v4.51.3/src/transformers/models/qwen3/modeling_qwen3.py
 # Copyright (c) Institute of Artificial Intelligence (TeleAI), China Telecom, 2025. All Rights Reserved.
-"""RuyiQwen3 model"""
+"""FamilialLLMQwen3 model"""
 
 import os 
 import shutil
@@ -31,9 +31,9 @@ from transformers.utils import (
     is_torch_flex_attn_available,
     logging,
 )
-from .configuration_ruyi_qwen3 import RuyiQwen3Config
+from .configuration_familial_llm_qwen3 import FamilialLLMQwen3Config
 
-from ruyi.global_var import set_global_val, get_global_val
+from familial_llm.global_var import set_global_val, get_global_val
 
 
 if is_torch_flex_attn_available():
@@ -44,10 +44,10 @@ if is_torch_flex_attn_available():
 logger = logging.get_logger(__name__)
 
 
-class RuyiQwen3RMSNorm(nn.Module):
+class FamilialLLMQwen3RMSNorm(nn.Module):
     def __init__(self, hidden_size, eps=1e-6):
         """
-        RuyiQwen3RMSNorm is equivalent to T5LayerNorm
+        FamilialLLMQwen3RMSNorm is equivalent to T5LayerNorm
         """
         super().__init__()
         self.weight = nn.Parameter(torch.ones(hidden_size))
@@ -64,7 +64,7 @@ class RuyiQwen3RMSNorm(nn.Module):
         return f"{tuple(self.weight.shape)}, eps={self.variance_epsilon}"
 
 
-class RuyiQwen3MLP(nn.Module):
+class FamilialLLMQwen3MLP(nn.Module):
     def __init__(self, config):
         super().__init__()
         self.config = config
@@ -152,10 +152,10 @@ def eager_attention_forward(
     return attn_output, attn_weights
 
 
-class RuyiQwen3Attention(nn.Module):
+class FamilialLLMQwen3Attention(nn.Module):
     """Multi-headed attention from 'Attention Is All You Need' paper"""
 
-    def __init__(self, config: RuyiQwen3Config, layer_idx: int):
+    def __init__(self, config: FamilialLLMQwen3Config, layer_idx: int):
         super().__init__()
         self.config = config
         self.layer_idx = layer_idx
@@ -177,8 +177,8 @@ class RuyiQwen3Attention(nn.Module):
         self.o_proj = nn.Linear(
             config.num_attention_heads * self.head_dim, config.hidden_size, bias=config.attention_bias
         )
-        self.q_norm = RuyiQwen3RMSNorm(self.head_dim, eps=config.rms_norm_eps)  # unlike olmo, only on the head dim!
-        self.k_norm = RuyiQwen3RMSNorm(self.head_dim, eps=config.rms_norm_eps)  # thus post q_norm does not need reshape
+        self.q_norm = FamilialLLMQwen3RMSNorm(self.head_dim, eps=config.rms_norm_eps)  # unlike olmo, only on the head dim!
+        self.k_norm = FamilialLLMQwen3RMSNorm(self.head_dim, eps=config.rms_norm_eps)  # thus post q_norm does not need reshape
         self.sliding_window = config.sliding_window
         if not (
             self.config.use_sliding_window
@@ -238,14 +238,14 @@ class RuyiQwen3Attention(nn.Module):
         return attn_output, attn_weights
 
 
-class RuyiQwen3DecoderLayer(nn.Module):
-    def __init__(self, config: RuyiQwen3Config, layer_idx: int):
+class FamilialLLMQwen3DecoderLayer(nn.Module):
+    def __init__(self, config: FamilialLLMQwen3Config, layer_idx: int):
         super().__init__()
         self.hidden_size = config.hidden_size
-        self.self_attn = RuyiQwen3Attention(config=config, layer_idx=layer_idx)
-        self.mlp = RuyiQwen3MLP(config)
-        self.input_layernorm = RuyiQwen3RMSNorm(config.hidden_size, eps=config.rms_norm_eps)
-        self.post_attention_layernorm = RuyiQwen3RMSNorm(config.hidden_size, eps=config.rms_norm_eps)
+        self.self_attn = FamilialLLMQwen3Attention(config=config, layer_idx=layer_idx)
+        self.mlp = FamilialLLMQwen3MLP(config)
+        self.input_layernorm = FamilialLLMQwen3RMSNorm(config.hidden_size, eps=config.rms_norm_eps)
+        self.post_attention_layernorm = FamilialLLMQwen3RMSNorm(config.hidden_size, eps=config.rms_norm_eps)
         if (
             config.sliding_window and config._attn_implementation != "flash_attention_2"
         ):  # diff with Llama is this warning
@@ -297,8 +297,8 @@ class RuyiQwen3DecoderLayer(nn.Module):
         return outputs
 
 
-class RuyiQwen3RotaryEmbedding(nn.Module):
-    def __init__(self, config: RuyiQwen3Config, device=None):
+class FamilialLLMQwen3RotaryEmbedding(nn.Module):
+    def __init__(self, config: FamilialLLMQwen3Config, device=None):
         super().__init__()
         # BC: "rope_type" was originally "type"
         if hasattr(config, "rope_scaling") and config.rope_scaling is not None:
@@ -331,11 +331,11 @@ class RuyiQwen3RotaryEmbedding(nn.Module):
         return cos.to(dtype=x.dtype), sin.to(dtype=x.dtype)
 
 
-class RuyiQwen3PreTrainedModel(PreTrainedModel):
-    config_class = RuyiQwen3Config
+class FamilialLLMQwen3PreTrainedModel(PreTrainedModel):
+    config_class = FamilialLLMQwen3Config
     base_model_prefix = "model"
     supports_gradient_checkpointing = True
-    _no_split_modules = ["RuyiQwen3DecoderLayer"]
+    _no_split_modules = ["FamilialLLMQwen3DecoderLayer"]
     _skip_keys_device_placement = ["past_key_values"]
     _supports_flash_attn_2 = True
     _supports_sdpa = True
@@ -355,34 +355,34 @@ class RuyiQwen3PreTrainedModel(PreTrainedModel):
             module.weight.data.normal_(mean=0.0, std=std)
             if module.padding_idx is not None:
                 module.weight.data[module.padding_idx].zero_()
-        elif isinstance(module, RuyiQwen3RMSNorm):
+        elif isinstance(module, FamilialLLMQwen3RMSNorm):
             module.weight.data.fill_(1.0)
 
 
-class RuyiQwen3Model(RuyiQwen3PreTrainedModel):
+class FamilialLLMQwen3Model(FamilialLLMQwen3PreTrainedModel):
     """
-    Transformer decoder consisting of *config.num_hidden_layers* layers. Each layer is a [`RuyiQwen3DecoderLayer`]
+    Transformer decoder consisting of *config.num_hidden_layers* layers. Each layer is a [`FamilialLLMQwen3DecoderLayer`]
 
     Args:
-        config: RuyiQwen3Config
+        config: FamilialLLMQwen3Config
     """
 
-    def __init__(self, config: RuyiQwen3Config):
+    def __init__(self, config: FamilialLLMQwen3Config):
         super().__init__(config)
         self.padding_idx = config.pad_token_id
         self.vocab_size = config.vocab_size
 
         self.embed_tokens = nn.Embedding(config.vocab_size, config.hidden_size, self.padding_idx)
         self.layers = nn.ModuleList(
-            [RuyiQwen3DecoderLayer(config, layer_idx) for layer_idx in range(config.num_hidden_layers)]
+            [FamilialLLMQwen3DecoderLayer(config, layer_idx) for layer_idx in range(config.num_hidden_layers)]
         )
         self.eelayers = nn.ModuleList(
-            [RuyiQwen3DecoderLayer(config, layer_idx) for layer_idx in config.early_exit_points[:-1]]
+            [FamilialLLMQwen3DecoderLayer(config, layer_idx) for layer_idx in config.early_exit_points[:-1]]
         )
         self.norms = nn.ModuleList(
-            [RuyiQwen3RMSNorm(config.hidden_size, eps=config.rms_norm_eps) for _ in config.early_exit_points]
+            [FamilialLLMQwen3RMSNorm(config.hidden_size, eps=config.rms_norm_eps) for _ in config.early_exit_points]
         )
-        self.rotary_emb = RuyiQwen3RotaryEmbedding(config=config)
+        self.rotary_emb = FamilialLLMQwen3RotaryEmbedding(config=config)
         self.gradient_checkpointing = False
 
         if config.default_early_exit_point not in config.early_exit_points:
@@ -402,7 +402,7 @@ class RuyiQwen3Model(RuyiQwen3PreTrainedModel):
         super().save_pretrained(save_directory, **kwargs)
         shutil.copyfile(
             os.path.abspath(__file__), 
-            os.path.join(save_directory, "modeling_ruyi_qwen3.py")
+            os.path.join(save_directory, "modeling_familial_llm_qwen3.py")
         )
 
     @can_return_tuple
@@ -535,7 +535,7 @@ class RuyiQwen3Model(RuyiQwen3PreTrainedModel):
                 if is_padding_right:
                     raise ValueError(
                         "You are attempting to perform batched generation with padding_side='right'"
-                        " this may lead to unexpected behaviour for Flash Attention version of RuyiQwen3. Make sure to "
+                        " this may lead to unexpected behaviour for Flash Attention version of FamilialLLMQwen3. Make sure to "
                         " call `tokenizer.padding_side  = 'left'` before tokenizing the input. "
                     )
             if attention_mask is not None and 0.0 in attention_mask:
@@ -617,7 +617,7 @@ class RuyiQwen3Model(RuyiQwen3PreTrainedModel):
         device: torch.device,
         cache_position: torch.Tensor,
         batch_size: int,
-        config: RuyiQwen3Config,
+        config: FamilialLLMQwen3Config,
         past_key_values: Cache,
     ):
         """
@@ -639,7 +639,7 @@ class RuyiQwen3Model(RuyiQwen3PreTrainedModel):
                 Indices depicting the position of the input sequence tokens in the sequence.
             batch_size (`torch.Tensor`):
                 Batch size.
-            config (`RuyiQwen3Config`):
+            config (`FamilialLLMQwen3Config`):
                 The model's configuration class
             past_key_values (`Cache`):
                 The cache class that is being used currently to generate
@@ -681,7 +681,7 @@ class RuyiQwen3Model(RuyiQwen3PreTrainedModel):
 class KwargsForCausalLM(FlashAttentionKwargs, LossKwargs): ...
 
 
-class RuyiQwen3ForCausalLM(RuyiQwen3PreTrainedModel, GenerationMixin):
+class FamilialLLMQwen3ForCausalLM(FamilialLLMQwen3PreTrainedModel, GenerationMixin):
     _tied_weights_keys = ["lm_head.weight"]
     _tp_plan = {"lm_head": "colwise_rep"}
     _pp_plan = {"lm_head": (["hidden_states"], ["logits"])}
@@ -689,7 +689,7 @@ class RuyiQwen3ForCausalLM(RuyiQwen3PreTrainedModel, GenerationMixin):
     def __init__(self, config):
         super().__init__(config)
         self.config = config
-        self.model = RuyiQwen3Model(config)
+        self.model = FamilialLLMQwen3Model(config)
         self.vocab_size = config.vocab_size
         self.shared_heads = config.shared_heads 
         if self.shared_heads:
@@ -724,7 +724,7 @@ class RuyiQwen3ForCausalLM(RuyiQwen3PreTrainedModel, GenerationMixin):
         super().save_pretrained(save_directory, **kwargs)
         shutil.copyfile(
             os.path.abspath(__file__), 
-            os.path.join(save_directory, "modeling_ruyi_qwen3.py")
+            os.path.join(save_directory, "modeling_familial_llm_qwen3.py")
         )
 
     @can_return_tuple
@@ -786,7 +786,7 @@ class RuyiQwen3ForCausalLM(RuyiQwen3PreTrainedModel, GenerationMixin):
 
 
 __all__ = [
-    "RuyiQwen3ForCausalLM",
-    "RuyiQwen3Model",
-    "RuyiQwen3PreTrainedModel",
+    "FamilialLLMQwen3ForCausalLM",
+    "FamilialLLMQwen3Model",
+    "FamilialLLMQwen3PreTrainedModel",
 ]
