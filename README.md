@@ -55,15 +55,15 @@
 Step 1. 创建并激活虚拟环境
 
 ```sh
-conda create -n ruyi python=3.12
-conda activate ruyi
+conda create -n familial_llm python=3.12
+conda activate familial_llm
 ```
 
 Step 2. 克隆本仓库至本地
 
 ```sh
 git clone https://github.com/TeleAI-AI-Flow/AI-Flow-Familial-LLM.git
-cd AI-Flow-Ruyi
+cd AI-Flow-Familial-LLM
 ```
 
 Step 3. 由源码安装（PS: flash_attn编译安装较慢，建议移步[官方仓库](https://github.com/Dao-AILab/flash-attention/releases/tag/v2.7.4.post1)下载whl手动安装）
