@@ -7,7 +7,7 @@ from transformers import GenerationConfig
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 
-model_path = f"/gemini/space/guarded_files/junyihao/output/model_out/qwen3_sft_v10_36000_bf16/Endpoint39_HF"
+model_path = f"models/AI-Flow-Familial-Llm"
 tokenizer = AutoTokenizer.from_pretrained(model_path, trust_remote_code=True)
 model = AutoModelForCausalLM.from_pretrained(model_path, trust_remote_code=True, attn_implementation='flash_attention_2', torch_dtype=torch.bfloat16).to('cuda')
 
